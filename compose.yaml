@@ -1,0 +1,35 @@
+name: sqc-guard-paper
+
+x-offline-service: &offline-service
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: example
+  image: sqc-guard-paper:example
+  user: "${SQC_UID:-1000}:${SQC_GID:-1000}"
+  network_mode: none
+  read_only: true
+  environment:
+    HF_HUB_OFFLINE: "1"
+    TRANSFORMERS_OFFLINE: "1"
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+  volumes:
+    # Create this directory as your host user before running Compose.
+    # Export SQC_UID/SQC_GID from id -u/id -g to preserve host ownership.
+    - type: bind
+      source: ./example-output
+      target: /output
+      bind:
+        create_host_path: false
+
+services:
+  example:
+    <<: *offline-service
+    command: ["python", "examples/run_example.py", "--output", "/output"]
+  test:
+    <<: *offline-service
+    command: ["python", "verify.py"]
+    # Verification uses temporary files and prints its result. It must not make
+    # the example's output directory nonempty or require an output bind mount.
+    volumes: []

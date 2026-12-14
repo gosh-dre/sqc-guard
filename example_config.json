@@ -1,0 +1,31 @@
+{
+  "model_identity": "REPLACE_WITH_MODEL_VERSION_OR_DIGEST",
+  "model_paths": {
+    "st_relevance": "models/st_relevance_model",
+    "gliner": "models/gliner_model",
+    "st_positivity": "models/st_positivity_model",
+    "nli_model": "models/nli_model",
+    "tokenizer": "models/tokenizer",
+    "llm_model": "models/tinyllama"
+  },
+  "random_seed": 42,
+  "batch_remainder_policy": "buffer",
+  "phase0_review_evidence": {
+    "confidence_calibration": {
+      "passed": false,
+      "evidence": ""
+    },
+    "severe_bimodality": {
+      "passed": false,
+      "evidence": ""
+    },
+    "cross_component_consistency": {
+      "passed": false,
+      "evidence": ""
+    },
+    "discriminative_effect_size": {
+      "passed": false,
+      "evidence": ""
+    }
+  }
+}

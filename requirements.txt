@@ -1,0 +1,6 @@
+# Full candidate CPU/library environment; model assets are supplied separately.
+# For statistics and the example only, install the package with `pip install .`.
+-r requirements-container.txt
+-r requirements-inference.txt
+-r requirements-plots.txt
+-r requirements-excel.txt

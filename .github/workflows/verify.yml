@@ -1,0 +1,152 @@
+name: Verify SQC-Guard
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  containers:
+    name: Offline example and tests (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Put dummy files beside the example and test sources
+        run: touch tests/context-probe.csv examples/context-probe.json
+
+      - name: Run Docker Compose services
+        if: matrix.engine == 'docker'
+        run: |
+          mkdir example-output
+          SQC_UID=$(id -u)
+          SQC_GID=$(id -g)
+          export SQC_UID SQC_GID
+          docker compose config --quiet
+          docker compose build example
+          docker compose run --rm example
+          docker compose run --rm test
+          docker compose run --rm -T test python -m paper_sqc.examples.monitor_models > models.json
+
+      - name: Build and run with rootless Podman
+        if: matrix.engine == 'podman'
+        run: |
+          podman build --target example \
+            --build-arg PYTHON_IMAGE=docker.io/library/python:3.11.11-slim-bookworm \
+            -t localhost/sqc-guard-paper:example .
+          mkdir example-output
+          flags=(--rm --pull=never --network none '--userns=keep-id:uid=1000,gid=1000' --user 1000:1000)
+          podman run "${flags[@]}" -v "$PWD/example-output:/output:rw" localhost/sqc-guard-paper:example
+          podman run "${flags[@]}" localhost/sqc-guard-paper:example python verify.py
+          podman run "${flags[@]}" localhost/sqc-guard-paper:example python -m paper_sqc.examples.monitor_models > models.json
+
+      - name: Confirm the image excludes unrelated local files
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          image=sqc-guard-paper:example
+          if [[ "$ENGINE" == podman ]]; then image=localhost/$image; fi
+          "$ENGINE" run --rm --pull=never --network none "$image" sh -ec '
+            test -s tests/test_models.py
+            test -s examples/regressor.json
+            test ! -e tests/context-probe.csv
+            test ! -e examples/context-probe.json
+          '
+
+      - name: Check the example files on the host
+        run: |
+          jq -e '.passed == true and .frozen_reports_consumed == 2400' example-output/example_validation.json
+          jq -e '.monitoring_complete == true and .monitoring_batches == 32' example-output/workflow/run_summary.json
+          test "$(wc -l < example-output/workflow/report_tiers.jsonl)" -eq 960
+          jq -e '.validation_passed and (.models | length == 2)' models.json
+
+      - name: Check the optional CPU inference image without model weights
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          image=localhost/sqc-guard-paper:inference
+          "$ENGINE" build --target inference \
+            --build-arg PYTHON_IMAGE=docker.io/library/python:3.11.11-slim-bookworm \
+            -t "$image" .
+          "$ENGINE" run --rm --network none "$image" --help
+          "$ENGINE" run --rm --network none --entrypoint python "$image" -m pip check
+
+  package:
+    name: Check Python 3.11 distributions
+    needs: containers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Check the README shell examples and release files
+        run: |
+          awk '/^```sh$/ { shell=1; count++; next } /^```$/ { shell=0 } shell { print } END { if (!count || shell) exit 1 }' README.md > "$RUNNER_TEMP/readme.sh"
+          bash -n "$RUNNER_TEMP/readme.sh"
+          test -s docs/images/sqc-framework.png
+          test -s LICENSE
+          jq -es 'all(.[]; .model_paths and .phase0_review_evidence)' example_config.json container_config.json >/dev/null
+          jq -e '.monitoring_metric_configs.positive_rate.chart_type == "p"' examples/classifier.json
+          jq -e '.monitoring_metric_configs.mae.chart_type == "EWMA"' examples/regressor.json
+
+      - name: Build the source distribution and a wheel from that archive
+        run: |
+          python -m pip install build==1.6.1
+          python -m build --outdir "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist" || exit 1
+          tar -xOzf ./*.tar.gz --wildcards '*/LICENSE' | cmp - "$GITHUB_WORKSPACE/LICENSE"
+          unzip -p ./*.whl '*/licenses/LICENSE' | cmp - "$GITHUB_WORKSPACE/LICENSE"
+          sha256sum ./*.whl ./*.tar.gz > SHA256SUMS
+
+      - name: Install into a clean environment outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv installed
+          installed/bin/python -m pip install dist/*.whl
+          installed/bin/python -m pip check
+          installed/bin/sqc-guard --help
+          installed/bin/sqc-guard-example --output example-output
+          installed/bin/python -m paper_sqc.examples.monitor_models > models.json
+          jq -e '.validation_passed and (.models | length == 2)' models.json
+          jq -e '.passed == true and .frozen_reports_consumed == 2400' example-output/example_validation.json
+          jq -e '.monitoring_complete == true and .monitoring_batches == 32' example-output/workflow/run_summary.json
+
+      - name: Run the source tests including offline plots and spreadsheet input
+        run: |
+          py="$RUNNER_TEMP/installed/bin/python"
+          "$py" -m pip install -r requirements-plots.txt -r requirements-excel.txt
+          "$py" -m pip check
+          "$py" verify.py --report "$RUNNER_TEMP/verified.json"
+          jq -e '.passed and .skipped == 0' "$RUNNER_TEMP/verified.json"
+
+      - name: Deliver verified distributions on a manual default-branch run
+        if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sqc-guard-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/dist/*.whl
+            ${{ runner.temp }}/dist/*.tar.gz
+            ${{ runner.temp }}/dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

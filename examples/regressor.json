@@ -1,0 +1,9 @@
+{
+  "model_identity": "example-regressor-v1",
+  "monitoring_metric_configs": {
+    "mae": {
+      "chart_type": "EWMA",
+      "in_mpsv": true
+    }
+  }
+}

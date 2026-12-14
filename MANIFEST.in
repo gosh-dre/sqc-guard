@@ -1,0 +1,11 @@
+include README.md PAPER_PARITY.md
+include requirements*.txt example_config.json container_config.json
+include Dockerfile compose.yaml .dockerignore
+recursive-include examples *.py *.json
+recursive-include tests *.py
+exclude ISA.md HANDOFF.md verification.json original-tree-check.json
+prune pdf
+prune example-output
+prune results
+prune build
+prune dist

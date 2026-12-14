@@ -1,0 +1,31 @@
+# Allow only the standalone package, tests and supplied examples into the context.
+# Build from this directory, never from the surrounding repository.
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!MANIFEST.in
+!README.md
+!PAPER_PARITY.md
+!LICENSE
+!requirements-container.txt
+!requirements-inference.txt
+!requirements-plots.txt
+!requirements-excel.txt
+!*.py
+!example_config.json
+!container_config.json
+# Reopen the directories for traversal, then opt in only the files below.
+!tests/
+tests/**
+!tests/__init__.py
+!tests/test_*.py
+!examples/
+examples/**
+!examples/__init__.py
+!examples/run_example.py
+!examples/monitor_models.py
+!examples/classifier.json
+!examples/regressor.json
+# Generated outputs, local models, clinical inputs, credentials, .git and sibling
+# implementations are not allowlisted and are therefore never copied.

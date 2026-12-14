@@ -1,0 +1,17 @@
+# Candidate model-library environment for Python 3.11. Model assets are external.
+# Checked against published dependency metadata, not a completed model run.
+# Core statistical constraints are supplied separately by the package/container.
+# Remaining transitive dependencies are resolved by pip; this is not a full lockfile.
+torch==2.2.2
+transformers==4.41.2
+setfit==1.0.3
+gliner==0.2.13
+sentence-transformers==2.7.0
+huggingface-hub==0.23.4
+tokenizers==0.19.1
+datasets==2.19.2
+evaluate==0.4.2
+pyarrow==16.1.0
+fsspec==2024.3.1
+onnxruntime==1.18.1
+sentencepiece==0.2.0

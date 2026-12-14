@@ -1,0 +1,182 @@
+{
+  "checked_at": "2026-12-14T12:46:02.893Z",
+  "passed": true,
+  "package": "sqc-guard-paper",
+  "version": "0.1.0",
+  "scope": "Local Python 3.11, distribution and Linux arm64 container checks with synthetic inputs",
+  "source_tests": {
+    "passed": true,
+    "tests_run": 98,
+    "skipped": 0,
+    "receipt": "verification.json"
+  },
+  "core_tests": {
+    "passed": true,
+    "tests_run": 98,
+    "skipped": 3
+  },
+  "wheel": {
+    "built": true,
+    "installed_outside_checkout": true,
+    "imported_from_installation": true,
+    "application_help_passed": true,
+    "example_help_passed": true,
+    "environment": "Clean Python 3.11 environment on macOS arm64",
+    "dependency_resolution_from_empty_environment_tested": true,
+    "build_command": "python -m build --outdir ../release-dist",
+    "install_command": "uv pip install --python installed/bin/python release-dist/*.whl",
+    "sha256": "86af20411f2fa54947bc4cc01c32099a306877e9b0a7761cce801fcd9d21a1b1"
+  },
+  "sdist": {
+    "built": true,
+    "sha256": "852a56e32754470d5f0dda7bc045e55c4f024d26b91da3e4f9a02bcac31915d2"
+  },
+  "example": {
+    "passed": true,
+    "scenario": "synthetic-frozen-outputs-v2-seed901",
+    "exact_checks": 14,
+    "constraint_checks": 6,
+    "ABRS_signals": 32,
+    "UCL_R": 2.6571681068730197,
+    "mpsv_components": [
+      "prop_relevant",
+      "z_llm_conf",
+      "z_conf_ner",
+      "z_llm_perp",
+      "z_conf_ent",
+      "prop_contradiction",
+      "z_conf_rel",
+      "entity_count",
+      "prop_positive_entities",
+      "mean_conf_nonrelevant",
+      "z_conf_pos",
+      "prop_final_positive",
+      "z_llm_ent",
+      "prop_neutral"
+    ],
+    "historical_results_reproduced": false,
+    "frozen_reports_consumed": 2400,
+    "source_and_installed_outputs_identical": true,
+    "compared_output_sha256": {
+      "example_validation.json": "f1a5137d6e19e8e8fd1f0ea7787c91d3355f96bbaa47d91be839854d1e128ae3",
+      "workflow/run_summary.json": "5ac811a1d8c0d9075eb192e068cf070de8df687b7e2158c9163a58b2e666cad5",
+      "workflow/monitoring_results.json": "d92da051b2ab0f9b2e9722ca3d0693f87439fce15f0edea6b86fd2ac5e69a144",
+      "workflow/report_tiers.jsonl": "062a9ee440f3caf676bf09bb5c9c6fed0a9cb61ed83d31ac64660c62c5607924",
+      "workflow/myt_attributions.json": "746817a3979b1027423e4ae25aab2d2673a363d874e4bca8110eaff63daced86",
+      "workflow/myt_matches.json": "695787ebad5d0a108772c6a74e94fa7987f2ec1303c565ae1edff00d969d9a47"
+    }
+  },
+  "batch_statistics_example": {
+    "synthetic": true,
+    "validation_passed": true,
+    "batch_size": 30,
+    "models": {
+      "example-classifier-v1": {
+        "stable": {
+          "metrics": {
+            "positive_rate": 0.5
+          },
+          "ABRS": 0.45972655742209506,
+          "UCL_R": 1.9884647583628337,
+          "Signal_SQCGuard": false
+        },
+        "shifted": {
+          "metrics": {
+            "positive_rate": 0.9333333333333333
+          },
+          "ABRS": 10.379597424047493,
+          "UCL_R": 1.9884647583628337,
+          "Signal_SQCGuard": true
+        }
+      },
+      "example-regressor-v1": {
+        "stable": {
+          "metrics": {
+            "mae": 1
+          },
+          "ABRS": 0.22336901337058832,
+          "UCL_R": 1.9992499398082113,
+          "Signal_SQCGuard": false
+        },
+        "shifted": {
+          "metrics": {
+            "mae": 2.2
+          },
+          "ABRS": 13.777524281025304,
+          "UCL_R": 1.9992499398082113,
+          "Signal_SQCGuard": true
+        }
+      }
+    },
+    "source_and_installed_outputs_identical": true
+  },
+  "containers": {
+    "compose_configuration_valid": true,
+    "docker_runtime_tested": true,
+    "podman_runtime_tested": true,
+    "target": "example",
+    "platform": "linux/arm64",
+    "python": "3.11.11",
+    "docker": {
+      "engine": "24.0.6",
+      "compose": "2.23.0-desktop.1",
+      "direct_run": true,
+      "compose_run": true
+    },
+    "podman": {
+      "engine": "6.2.1",
+      "rootless": true,
+      "storage": "vfs",
+      "environment": "Disposable Linux container on Docker Desktop",
+      "macos_podman_machine_tested": false
+    },
+    "results_per_engine": {
+      "core_tests": {
+        "passed": 95,
+        "skipped": 3,
+        "failures": 0
+      },
+      "with_temporary_plot_and_excel_extras": {
+        "passed": 98,
+        "skipped": 0,
+        "failures": 0
+      },
+      "offline_example_passed": true,
+      "workflow_files_identical_to_host": 6,
+      "classification_and_regression_output_identical_to_host": true,
+      "unrelated_test_and_example_files_excluded": true
+    },
+    "inference_image_tested": false
+  },
+  "ci": {
+    "workflow_linted": true,
+    "hosted_run_verified": false,
+    "local_container_steps_verified": true
+  },
+  "package_input_sha256": {
+    "pyproject.toml": "9d044afc53dff26b691c52721638f5bb8d7921707bfdaf490fe50c02fb3fc04c",
+    "Dockerfile": "0cd615b90c30e721d6b9c4003ecfc35da285d4ddbb589161663fa3ac748c9d07",
+    ".dockerignore": "64055848fc19cd117b4a1e3e0d45c2c688e547160a687e179a9e9af48c6fb3d7",
+    "compose.yaml": "a1970d1bb41aa260351b2821b3518e40bb53e49be583ce9925ae99fb4f9f6201",
+    "example_config.json": "d77836e174d4a56ddc07c33eb4f9b4a168ff9bb6b2c595110ab29a34b07a4704",
+    "container_config.json": "3cd4c068176fa9700ff83885c623c87dd25497958adb670dc977afa49355b910",
+    "requirements-container.txt": "5c6d2c938bc1d9bf6d8caedb976f72696e03202dd697d8ae5466d8d028fe9a42",
+    "requirements-core.txt": "8ad81d41caf2f1d359865693f032bf2d24f2505b8e16c43bdd4fcedc5f2e4d6d",
+    "requirements-inference.txt": "cf32ebd1c4288ac33099756ed3a90041972cbb115d0f64a56d449f747653c468",
+    "requirements-plots.txt": "c9e976b7686bdb960c4e108580130b9d1fc0793bc6e0345fcb71af8a6a60d663",
+    "requirements-excel.txt": "06d28d69e958deafb09f0a44fcae9b548f15e4debc14ebc39aad5f0934856fbf",
+    "MANIFEST.in": "cc6e974c250868bfae8bf65925c9a5d08255ee865fa8b136e2b5df9f61ccfed5",
+    "LICENSE": "67e01558cd02ef9a468db0be210578286ce4dee6f74ded4a44ace4a6590ef79b",
+    "README.md": "9a468801c9e8fb0633df89d6acb99729d1c333161946c53c43f2d69445c3f577",
+    ".github/workflows/verify.yml": "e9937ad9da918ead1b84f4cded9c6eb4d442f3bcf3ff574b4cb5f3c8696806d7",
+    "examples/monitor_models.py": "d2d0a436dc213fd561f194127a9a1fa79a481b3f4b1c6277032c08d64ff7a171",
+    "examples/classifier.json": "a459e1e9bffbfecdd248189e246add11baad5bcca7aa95734f5d4533fc1c3a4c",
+    "examples/regressor.json": "5982c44e986b9c4cfb5cd3699de733d41a365496f0c3e1437cffb36132ff4e6c"
+  },
+  "limitations": [
+    "No live model or clinical dataset run",
+    "No reproduction of the published experiment",
+    "Optional inference images, native macOS Podman machine and GitHub-hosted runs remain unverified",
+    "Offline plot files and axis ranges checked without a browser"
+  ]
+}

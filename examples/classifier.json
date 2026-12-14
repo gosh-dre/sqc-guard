@@ -1,0 +1,9 @@
+{
+  "model_identity": "example-classifier-v1",
+  "monitoring_metric_configs": {
+    "positive_rate": {
+      "chart_type": "p",
+      "in_mpsv": true
+    }
+  }
+}

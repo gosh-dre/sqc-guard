@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqc-guard-paper"
+version = "0.1.0"
+description = "Statistical monitoring and report triage for NLP pipelines using the SQC-Guard paper methods"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "numpy==1.24.0",
+  "pandas==2.2.0",
+  "scipy>=1.11,<1.12",
+  "scikit-learn==1.4.0",
+]
+dynamic = ["optional-dependencies"]
+
+[project.scripts]
+sqc-guard = "paper_sqc.application:main"
+sqc-guard-example = "paper_sqc.examples.run_example:main"
+
+[project.urls]
+Publication = "https://doi.org/10.1007/978-3-032-37682-4_15"
+
+[tool.setuptools]
+packages = ["paper_sqc", "paper_sqc.examples"]
+package-dir = {paper_sqc = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+paper_sqc = ["example_config.json", "container_config.json"]
+"paper_sqc.examples" = ["*.json"]
+
+[tool.setuptools.dynamic.optional-dependencies]
+inference = {file = ["requirements-inference.txt"]}
+plots = {file = ["requirements-plots.txt"]}
+excel = {file = ["requirements-excel.txt"]}
